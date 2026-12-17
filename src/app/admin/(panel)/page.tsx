@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { leadshapeConfigured } from "@/lib/leadshape";
 import { listMedia } from "@/lib/media";
 import { getSetting } from "@/lib/settings";
+import { autoGhost, dueItems } from "@/lib/pipeline";
 import { lastRun } from "@/lib/seo-audit";
 import { allPosts, caseStudies, profile } from "@/lib/site";
 import { activeTags, tracking } from "@/lib/tracking";
@@ -49,7 +50,10 @@ export default async function Dashboard() {
   const newest = allPosts.map((p) => p.modified || p.date).sort().pop() ?? "";
   const stale = newest ? daysSince(newest) : 0;
 
+  autoGhost();
+  const due = dueItems().length;
   const attention = [
+    due > 0 && { text: `${due} follow-up${due > 1 ? "s" : ""} due in your pipeline`, href: "/admin/pipeline/" },
     !leadshapeConfigured() && { text: "Connect LeadShape so enquiries land in your CRM", href: "/admin/settings/" },
     failed > 0 && { text: `${failed} enquir${failed > 1 ? "ies" : "y"} didn't reach LeadShape`, href: "/admin/leads/" },
     !run && { text: "Run the first SEO & AI search check", href: "/admin/seo/" },

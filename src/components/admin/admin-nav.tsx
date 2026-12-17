@@ -9,7 +9,7 @@ const GROUPS: { title?: string; links: L[] }[] = [
   { links: [{ href: "/admin/", label: "Dashboard", icon: "dashboard" }] },
   { title: "Website", links: [{ href: "/admin/content/", label: "Pages & content", icon: "pages" }, { href: "/admin/media/", label: "Media", icon: "media" }] },
   { title: "Marketing", links: [{ href: "/admin/tracking/", label: "Tracking", icon: "tracking" }, { href: "/admin/seo/", label: "SEO & AI search", icon: "seo" }] },
-  { title: "Leads", links: [{ href: "/admin/leads/", label: "Enquiries", icon: "leads" }, { href: "/admin/bookings/", label: "Bookings", icon: "calendar" }, { href: "/admin/chat/", label: "AI chat & costs", icon: "chat" }] },
+  { title: "Leads", links: [{ href: "/admin/pipeline/", label: "Pipeline", icon: "pipeline" }, { href: "/admin/leads/", label: "Enquiries", icon: "leads" }, { href: "/admin/bookings/", label: "Bookings", icon: "calendar" }, { href: "/admin/chat/", label: "AI chat & costs", icon: "chat" }] },
   { title: "You", links: [{ href: "/admin/footprints/", label: "Footprints", icon: "globe" }, { href: "/admin/history/", label: "History", icon: "history" }] },
   { title: "Admin", links: [{ href: "/admin/settings/", label: "Settings", icon: "settings" }] },
 ];

@@ -455,7 +455,8 @@ body {
 @media (min-width: 640px) {
   .hero-fold {
     --hero-top: 73px;
-    --photo-w: clamp(92px, min(24vw, calc((100svh - 660px) * 0.8)), 226px);
+    /* Floor of 150px: short laptop screens and browser zoom used to shrink the photos to ~90px */
+    --photo-w: clamp(150px, min(22vw, calc((100svh - 560px) * 0.9)), 226px);
   }
 }
 /* Very short phones (e.g. iPhone SE): tighter gaps so the logos still land inside the first screen */

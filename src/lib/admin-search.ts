@@ -8,7 +8,7 @@ export type Hit = { title: string; sub?: string; href: string; group: string };
 
 const SCREENS: Hit[] = [
   ["Dashboard", "/admin/"], ["Pages & content", "/admin/content/"], ["Media", "/admin/media/"], ["Tracking", "/admin/tracking/"],
-  ["SEO & AI search", "/admin/seo/"], ["Enquiries", "/admin/leads/"], ["AI chat & costs", "/admin/chat/"], ["History", "/admin/history/"], ["Settings", "/admin/settings/"],
+  ["SEO & AI search", "/admin/seo/"], ["Pipeline (applications & outreach)", "/admin/pipeline/"], ["Enquiries", "/admin/leads/"], ["AI chat & costs", "/admin/chat/"], ["History", "/admin/history/"], ["Settings", "/admin/settings/"],
 ].map(([title, href]) => ({ title, href, group: "Screens" }));
 
 const strip = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();

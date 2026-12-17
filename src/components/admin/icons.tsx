@@ -5,6 +5,7 @@ const P: Record<string, string> = {
   media: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5a1.5 1.5 0 1 0 0-.01",
   tracking: "M3 12h4l3-8 4 16 3-8h4",
   seo: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",
+  pipeline: "M4 5h16l-6 7v6l-4 2v-8z",
   leads: "M4 4h16v12H5.2L4 17.5zM8 9h8M8 12h5",
   chat: "M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z",
   history: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2",
