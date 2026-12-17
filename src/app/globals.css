@@ -1,0 +1,566 @@
+@import "tailwindcss";
+
+/* `dark:` utilities follow the data-theme attribute (set in layout.tsx), not only the OS setting */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── Design tokens: monochrome. "brand" is ink black; no colour accents. ── */
+:root {
+  --brand: #0a0a0a;
+  --brand-50: #f4f4f4;
+  --brand-100: #ebebeb;
+  --brand-200: #d6d6d6;
+  --brand-600: #262626;
+  --brand-700: #0a0a0a;
+  --ink: #0a0a0a;
+  --text: #3d3d3d;
+  --muted: #5f5f5f;
+  --bg: #ffffff;
+  --white: #ffffff;
+  --card-shadow: rgb(0 0 0 / 0.3);
+  --dots: rgb(10 10 10 / 0.13);
+  --surface: #f5f5f5;
+  --surface-2: #fafafa;
+  --line: #efefef;
+  --radius: 12px;
+  --shadow-card: 0 1px 2px rgb(19 20 22 / 0.04), 0 8px 24px rgb(19 20 22 / 0.06);
+  --shadow-photo: 0 2px 4px rgb(19 20 22 / 0.08), 0 18px 40px rgb(19 20 22 / 0.16);
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-ink: var(--ink);
+  --color-white: var(--white);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: var(--radius);
+}
+
+/* ── Dark mode. data-theme is set before paint by the script in layout.tsx (saved choice, else the system setting).
+   Ink and white swap, so dark "ink" cards become light cards and stay high-contrast. ── */
+:root {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand: #f4f4f5;
+  --brand-50: #1c1c1f;
+  --brand-100: #26262a;
+  --brand-200: #3a3a40;
+  --brand-600: #e4e4e7;
+  --brand-700: #f4f4f5;
+  --ink: #f4f4f5;
+  --white: #141416;
+  --text: #d4d4d8;
+  --muted: #a1a1aa;
+  --bg: #0b0b0c;
+  --surface: #1b1b1e;
+  --surface-2: #121214;
+  --line: #27272b;
+  --dots: rgb(255 255 255 / 0.09);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.4);
+  --shadow-photo: 0 2px 4px rgb(0 0 0 / 0.4), 0 18px 40px rgb(0 0 0 / 0.5);
+}
+/* Surfaces that are dark by design (footer, blog sidebar) keep the light-mode tokens in both themes */
+.keep-dark {
+  --ink: #0a0a0a;
+  --white: #ffffff;
+  --brand: #0a0a0a;
+}
+/* Dark logos and the dotted portrait would vanish on a dark page */
+/* Client & team logos keep their own colours; dark mode swaps in a copy with lightened black parts (brand-logo.tsx) */
+.logo-dark { display: none; }
+:root[data-theme="dark"] .logo-light { display: none; }
+:root[data-theme="dark"] .logo-dark { display: inline-block; }
+/* Own monochrome marks (site logo, Toptal line) simply turn white */
+:root[data-theme="dark"] .logo-mono {
+  filter: brightness(0) invert(1);
+}
+/* Portrait placeholder until the canvas has drawn (see portrait-noise.tsx); dark mode uses the light-grain version */
+.portrait-canvas {
+  background: url(/portrait/portrait-noise.webp) 0 0 / 100% 100% no-repeat;
+}
+:root[data-theme="dark"] .portrait-canvas {
+  background-image: url(/portrait/portrait-on-dark.webp);
+}
+.portrait-canvas[data-ready],
+:root[data-theme="dark"] .portrait-canvas[data-ready] {
+  background: none;
+}
+:root[data-theme="dark"] .glyphs > span {
+  color: #3a3a40 !important;
+}
+.theme-icon-sun { display: none; }
+:root[data-theme="dark"] .theme-icon-sun { display: block; }
+:root[data-theme="dark"] .theme-icon-moon { display: none; }
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Safety net: no stray wide element can make phones scroll sideways (clip keeps sticky headers working). */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* In the base layer so colour utilities on a heading (e.g. text-white on dark cards) always win. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Long-form article content — matches the current blog theme (18/26 body, 28 & 24 headings) */
+/* "Key takeaways" box at the top of blog posts (answer-first summary for readers and AI search) */
+.prose-ali .key-takeaways {
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-brand, #2f5bea);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  background: color-mix(in oklab, var(--color-surface, transparent) 70%, transparent);
+}
+.prose-ali .key-takeaways ul { list-style: disc; padding-left: 1.2rem; margin-top: 0.5rem; }
+.prose-ali .key-takeaways li + li { margin-top: 0.35rem; }
+
+.prose-ali {
+  color: var(--text);
+  overflow-wrap: anywhere; /* long URLs in posts wrap instead of widening the page */
+  font-size: 18px;
+  line-height: 26px;
+}
+.prose-ali > * + * {
+  margin-top: 20px;
+}
+.prose-ali h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
+  margin-top: 40px;
+}
+.prose-ali h3 {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 600;
+  margin-top: 32px;
+}
+.prose-ali a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent);
+  text-underline-offset: 3px;
+}
+.prose-ali a:hover {
+  text-decoration-color: var(--ink);
+}
+.prose-ali strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.prose-ali ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.prose-ali ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.prose-ali li + li {
+  margin-top: 8px;
+}
+.prose-ali img {
+  border-radius: 12px;
+  height: auto;
+  max-width: 100%;
+}
+.prose-ali blockquote {
+  border-left: 3px solid var(--ink);
+  padding-left: 1em;
+  color: var(--ink);
+  font-weight: 500;
+}
+.prose-ali table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+.prose-ali th,
+.prose-ali td {
+  border: 1px solid var(--line);
+  padding: 0.6em 0.8em;
+  text-align: left;
+}
+
+/* Client wall marquee */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 45s linear infinite;
+}
+.marquee-wrap:hover .marquee,
+.marquee-wrap:focus-within .marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
+
+/* Testimonials: slow vertical marquee (each column holds its list twice and scrolls half its height) */
+@keyframes marquee-y {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-50% - 8px));
+  }
+}
+.marquee-y {
+  animation: marquee-y 60s linear infinite;
+}
+.marquee-y-reverse {
+  animation-direction: reverse;
+}
+.marquee-y-wrap:hover .marquee-y,
+.marquee-y-wrap:focus-within .marquee-y,
+[data-paused] .marquee-y {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-y {
+    animation: none;
+  }
+  .marquee-y-wrap {
+    overflow-y: auto;
+  }
+}
+
+/* "Ask my AI" composer: animated gradient ring with a soft glow that brightens while typing */
+@property --ai-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes ai-spin {
+  to {
+    --ai-angle: 360deg;
+  }
+}
+/* Components layer, so utilities such as `hidden sm:block` can still override display. */
+@layer components {
+  .ai-ring {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    padding: 1.5px;
+    background: conic-gradient(from var(--ai-angle), #7c5cff, #2f5bea, #22d3ee, #f472b6, #ffb547, #7c5cff);
+    animation: ai-spin 5s linear infinite;
+    box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.3);
+  }
+}
+.ai-ring::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border-radius: inherit;
+  background: inherit;
+  filter: blur(14px);
+  opacity: 0.35;
+  transition: opacity 0.3s;
+}
+.ai-ring:focus-within::before,
+.ai-ring:hover::before {
+  opacity: 0.8;
+}
+/* the glowing ring is the focus indicator for fields inside it */
+.ai-ring input:focus-visible,
+.ai-ring textarea:focus-visible {
+  outline: none;
+}
+.ai-glow-line {
+  background: linear-gradient(90deg, #7c5cff, #2f5bea, #22d3ee, #f472b6, #ffb547);
+}
+.ai-dots::after {
+  content: "…";
+  display: inline-block;
+  animation: ai-blink 1s steps(2) infinite;
+}
+@keyframes ai-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-ring,
+  .ai-dots::after {
+    animation: none;
+  }
+}
+
+/* ── Hero graphics & micro-interactions ─────────────────────────────────── */
+
+/* Scroll reveal (class added by <Reveal>) */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s cubic-bezier(.2,.8,.2,1), transform 0.7s cubic-bezier(.2,.8,.2,1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Fade-up on first load, staggered with --d */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.6s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+/* Movement only, no fade: used for the hero photos so the LCP image paints immediately. */
+@keyframes rise-move { from { transform: translateY(14px); } to { transform: none; } }
+.rise-move { animation: rise-move 0.6s cubic-bezier(.2,.8,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .rise-move { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* Hero ambient glyphs (see hero-glyphs.tsx). --gy: vertical origin = centre of the photo stack. */
+.glyphs {
+  --gy: 51%;
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  /* Keep the centre clear: tokens only appear once they're out past the photos */
+  -webkit-mask-image: radial-gradient(ellipse min(34vw, 46vh) 30vh at 50% var(--gy), transparent 62%, rgba(0, 0, 0, 0.35) 80%, #000 100%);
+  mask-image: radial-gradient(ellipse min(34vw, 46vh) 30vh at 50% var(--gy), transparent 62%, rgba(0, 0, 0, 0.35) 80%, #000 100%);
+}
+.glyphs span {
+  position: absolute;
+  left: 50%;
+  top: var(--gy);
+  white-space: nowrap;
+  font-size: var(--fs, 13px);
+  font-weight: 500;
+  color: var(--gc, #cfcfca);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: glyph-fly var(--t, 12s) cubic-bezier(0.16, 0.55, 0.32, 1) var(--d, 0s) infinite both;
+}
+@keyframes glyph-fly {
+  0% { transform: translate(-50%, -50%) scale(0.55) rotate(0deg); opacity: 0; }
+  28% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(1.12) rotate(var(--r)); opacity: 0; }
+}
+@media (max-width: 760px) {
+  .glyphs {
+    --gy: 41%;
+    -webkit-mask-image: radial-gradient(ellipse 48vw 24vh at 50% var(--gy), transparent 70%, rgba(0, 0, 0, 0.35) 86%, #000 100%);
+    mask-image: radial-gradient(ellipse 48vw 24vh at 50% var(--gy), transparent 70%, rgba(0, 0, 0, 0.35) 86%, #000 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glyphs span {
+    animation: none;
+    opacity: 0.8;
+    transform: translate(-50%, -50%) translate(calc(var(--x) * 0.7), calc(var(--y) * 0.7));
+  }
+}
+
+/* Option 2: glyphs start from the portrait (see hero-portrait.tsx). */
+.glyphs.glyphs-portrait {
+  --gy: 46%;
+}
+@media (max-width: 760px) {
+  .glyphs.glyphs-portrait {
+    --gy: 38%;
+  }
+}
+
+.wave {
+  animation: wave 2.6s ease-in-out 1.2s infinite;
+}
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(16deg); }
+  20%, 40% { transform: rotate(-8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave { animation: none; }
+}
+
+/* Option 1 hero: headline, photos, CTAs and client logos fill exactly the first screen on any device.
+   --hero-top = space taken above the hero (sticky header). Photo width shrinks with the viewport height
+   so everything fits; on very short screens the section simply grows instead of clipping. */
+.hero-fold {
+  --hero-top: 64px;
+  --g1: clamp(16px, 3svh, 32px);
+  --g2: clamp(28px, 6svh, 72px);
+  --g3: clamp(20px, 4svh, 48px);
+  --g4: clamp(28px, 5svh, 56px);
+  --photo-w: clamp(64px, min(24vw, calc((100svh - 690px) * 0.72)), 226px);
+  min-height: calc(100svh - var(--hero-top));
+  padding-top: clamp(12px, 2.5svh, 32px);
+  padding-bottom: clamp(32px, 6svh, 72px);
+}
+@media (min-width: 640px) {
+  .hero-fold {
+    --hero-top: 73px;
+    --photo-w: clamp(92px, min(24vw, calc((100svh - 660px) * 0.8)), 226px);
+  }
+}
+/* Very short phones (e.g. iPhone SE): tighter gaps so the logos still land inside the first screen */
+@media (max-width: 639px) and (max-height: 700px) {
+  .hero-fold { --g1: 2svh; --g2: 3svh; --g4: 3.5svh; --g3: 2.5svh; padding-top: 8px; padding-bottom: 28px; }
+}
+
+/* How I work: interactive process (see process-flow.tsx) */
+@keyframes process-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.process-progress {
+  animation: process-progress linear forwards;
+}
+@keyframes process-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.process-in {
+  animation: process-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.process-line {
+  animation: process-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Footer wordmark: AI-gradient spotlight follows the mouse (footer-live.tsx); drifts by itself on touch. */
+@property --mx {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --my {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+.footer-mark-lit {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  -webkit-mask-image: radial-gradient(circle 18vw at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+  mask-image: radial-gradient(circle 18vw at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+}
+.footer-mark[data-lit="on"] .footer-mark-lit {
+  opacity: 1;
+}
+@keyframes footer-drift {
+  0% { --mx: 10%; --my: 40%; }
+  50% { --mx: 90%; --my: 70%; }
+  100% { --mx: 10%; --my: 40%; }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .footer-mark-lit {
+    opacity: 0.85;
+    animation: footer-drift 9s ease-in-out infinite;
+  }
+}
+
+/* About first view: headline + portrait + logos in one screen (see about-hero.tsx) */
+.about-fold {
+  --top: 64px;
+  min-height: calc(100svh - var(--top));
+  padding-top: clamp(16px, 3svh, 36px);
+  padding-bottom: clamp(20px, 4svh, 44px);
+}
+.about-portrait {
+  /* 100svh − header − headline − logos − gaps; the portrait is 840×920 */
+  width: min(440px, calc((100svh - var(--top) - 340px) * 0.913), 80vw);
+  min-width: 200px;
+}
+@media (min-width: 640px) {
+  .about-fold { --top: 73px; }
+  .about-portrait { width: min(440px, calc((100svh - var(--top) - 370px) * 0.913), 80vw); }
+}
+
+/* Accent text on an ink card: light blue on black, brand blue once dark mode turns the card light */
+.on-ink-accent { color: #9db2ff; }
+:root[data-theme="dark"] .on-ink-accent { color: #2f5bea; }
+
+/* Phones: long card stacks become a sideways swipe row (one card + the next peeking), to cut page length.
+   Add `m-rail` to the grid; tablet/desktop layouts are untouched. Children stay full cards. */
+@media (max-width: 639.98px) {
+  .m-rail {
+    display: flex !important;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: -1rem;
+    padding: 4px 1rem 12px;
+    scroll-padding-inline: 1rem;
+  }
+  .m-rail::-webkit-scrollbar { display: none; }
+  .m-rail > * {
+    flex: 0 0 84%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .m-rail > .m-rail-flat { display: contents; }
+  .m-rail > .m-rail-flat > * { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
+}
+
+/* Phone chat is a full screen: hide the page behind it so nothing peeks around the keyboard. */
+html.ai-open body { background: var(--color-white, #fff); }
+html.ai-open #main,
+html.ai-open body > header,
+html.ai-open body > footer { visibility: hidden; }
