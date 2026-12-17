@@ -34,8 +34,6 @@ const nextConfig: NextConfig = {
       { source: "/sitemap_index.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/blog/author/:path*", destination: "/about/", permanent: true },
       { source: "/author/:path*", destination: "/about/", permanent: true },
-      { source: "/wp-admin/:path*", destination: "/", permanent: false },
-      { source: "/wp-login.php", destination: "/", permanent: false },
     ];
   },
   async headers() {

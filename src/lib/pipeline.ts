@@ -167,3 +167,24 @@ export function funnel() {
   const offers = n("SELECT count(DISTINCT item_id) n FROM pipeline_events WHERE type = 'stage' AND (detail LIKE 'offer%' OR detail LIKE 'won%')");
   return { sent, replied, interviewed, offers };
 }
+
+export type Event = { id: number; item_id: number; at: string; day: string; type: string; detail: string | null };
+export const eventsFor = (id: number) => db.prepare("SELECT * FROM pipeline_events WHERE item_id = ? ORDER BY id DESC").all(id) as Event[];
+
+/** The follow-up plan for a waiting item: each step with its date and whether it's done. */
+export function followUpPlan(it: Item): { label: string; day: string | null; done: boolean; current: boolean }[] {
+  const c = CADENCE[it.kind] ?? CADENCE.hiring;
+  const ev = (db.prepare("SELECT day FROM pipeline_events WHERE item_id = ? AND type = 'follow_up' AND detail LIKE '#%' ORDER BY id").all(it.id) as { day: string }[]).map((e) => e.day);
+  const steps: { label: string; day: string | null; done: boolean; current: boolean }[] = [{ label: it.kind === "job" ? "Applied" : "First message", day: it.sent_on, done: !!it.sent_on, current: false }];
+  let from = it.follow_ups > 0 ? (ev[it.follow_ups - 1] ?? it.last_touch) : it.sent_on;
+  for (let i = 0; i < c.gaps.length; i++) {
+    if (i < it.follow_ups) steps.push({ label: `Follow-up ${i + 1}`, day: ev[i] ?? null, done: true, current: false });
+    else {
+      const d = from ? addDays(from, c.gaps[i]) : null;
+      steps.push({ label: `Follow-up ${i + 1}${i === c.gaps.length - 1 ? " (last)" : ""}`, day: i === it.follow_ups ? it.next_on ?? d : d, done: false, current: i === it.follow_ups });
+      from = d;
+    }
+  }
+  steps.push({ label: "Close out → Ghosted", day: it.follow_ups >= c.gaps.length ? it.next_on : from ? addDays(from, c.closeAfter) : null, done: false, current: it.follow_ups >= c.gaps.length });
+  return steps;
+}

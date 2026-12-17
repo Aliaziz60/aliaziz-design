@@ -259,7 +259,7 @@ Open to: full-time remote, contract and client work as an AI Product Designer, D
     {
       key: "instagram",
       name: "Instagram",
-      url: "https://www.instagram.com/aliaziz.design/",
+      url: "https://www.instagram.com/aliaziz.ai/",
       owner: "",
       status: "todo",
       fields: [{ label: "Bio", block: "bioMicro" }, { label: "Link", text: "https://linktr.ee/aliaziz.design" }],

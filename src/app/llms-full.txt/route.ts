@@ -10,6 +10,12 @@ const text = (html: string) =>
     .replace(/<br\s*\/?>/g, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&nbsp;/g, " ")
+    // Any other numeric or common named entity (&#8217; → ’, &rsquo; → ’ …)
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&(rsquo|lsquo|rdquo|ldquo|ndash|mdash|hellip|amp);/g, (_, n: string) => ({ rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…", amp: "&" })[n] ?? "")
+    // Headings left empty once their tags are stripped
+    .replace(/^#{1,6}[ \t]*$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
@@ -36,7 +42,7 @@ ${c.outcomes.map((o) => `- ${o.value}: ${o.label}`).join("\n")}`,
   const posts = allPosts.map((p) => `### ${p.title}\nURL: ${s}/blog/${p.slug}/ · Published ${p.date}${p.modified ? ` · Updated ${p.modified}` : ""}\n\n${text(p.html)}`).join("\n\n---\n\n");
   const body = `# ${profile.name}: ${profile.title}
 
-> ${profile.oneLiner} ${profile.hours}. ${profile.rate}.
+> ${profile.oneLiner} Based in ${profile.location} · ${profile.hours}. ${profile.funding}.
 
 Contact: ${profile.email} · Book a call: ${profile.site}/book/ · Site: ${s}
 Profiles: ${Object.values(profile.socials).join(" · ")}

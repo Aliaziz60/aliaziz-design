@@ -14,7 +14,7 @@ export const profile = {
   // The number is deliberately not published on the site or by the AI (decided 16 Dec 2026).
   // Marketplaces (Toptal, Clutch, Contra) still list a rate.
   rate: "On request · depends on scope and engagement",
-  funding: "$10M+ raised by VC-backed products I designed",
+  funding: "$10M+ raised by VC-backed products I designed (as of Dec 2026)",
   email: "hello@aliaziz.design",
   /** On-site booking (Admin → Bookings). Replaced Calendly on 16 Dec 2026. */
   bookCall: "/book/",
@@ -54,7 +54,10 @@ export const profile = {
     dribbble: "https://dribbble.com/Ali_aziz",
     behance: "https://www.behance.net/ali_aziz",
     x: "https://x.com/aliazizai",
-    instagram: "https://www.instagram.com/aliaziz.design/",
+    instagram: "https://www.instagram.com/aliaziz.ai/",
+    contra: "https://contra.com/aliaziz_uiux",
+    adplist: "https://adplist.org/mentors/ali-aziz",
+    linktree: "https://linktr.ee/aliaziz.design",
   },
 } as const;
 

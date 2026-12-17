@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAdminAction } from "@/lib/admin-auth";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
@@ -9,7 +10,11 @@ import { setSetting } from "@/lib/settings";
 
 const s = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max) || null;
 const isDay = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
-const done = () => revalidatePath("/admin/pipeline/");
+const done = (f?: FormData) => {
+  revalidatePath("/admin/pipeline/");
+  const back = String(f?.get("back") ?? "");
+  if (back.startsWith("/admin/pipeline/")) redirect(back);
+};
 
 export async function addItem(f: FormData) {
   await requireAdminAction();
@@ -31,7 +36,7 @@ export async function addItem(f: FormData) {
   logEvent(id, "created");
   if (sentNow) logEvent(id, "sent", "", day);
   audit("pipeline-add", `${KINDS[kind]}: ${company}`);
-  done();
+  done(f);
 }
 
 export async function markSent(f: FormData) {
@@ -94,7 +99,7 @@ export async function updateItem(f: FormData) {
     db.prepare("DELETE FROM pipeline WHERE id=?").run(it.id);
     db.prepare("DELETE FROM pipeline_events WHERE item_id=?").run(it.id);
     audit("pipeline-delete", `${KINDS[it.kind] ?? it.kind}: ${it.company}`);
-    return done();
+    return done(f);
   }
   const kind = KINDS[s(f, "kind") ?? ""] ? (s(f, "kind") as string) : it.kind;
   db.prepare(

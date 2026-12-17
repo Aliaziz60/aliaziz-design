@@ -5,7 +5,7 @@ export function GET() {
   const s = profile.site;
   const body = `# ${profile.name} — ${profile.title}
 
-> ${profile.oneLiner} ${profile.experience}. ${profile.hours}. Open to ${profile.engagement.join(", ").toLowerCase()}. ${profile.rate}. ${profile.funding}.
+> ${profile.oneLiner} ${profile.experience}. Based in ${profile.location} · ${profile.hours}. Open to ${profile.engagement.join(", ").toLowerCase()}. ${profile.funding}.
 
 Contact: ${profile.email} · Book a call: ${profile.site}/book/
 
