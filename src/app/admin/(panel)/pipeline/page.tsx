@@ -275,8 +275,9 @@ function ItemPanel({ it, sp, t }: { it: Item; sp: SP; t: string }) {
   const legacyEmail = it.contact_url && it.contact_url.includes("@") && !it.contact_url.startsWith("http") ? it.contact_url : null;
   if (legacyEmail && !it.contact_email) it = { ...it, contact_email: legacyEmail };
   const profileHref = it.contact_url && !legacyEmail ? it.contact_url : null;
+  const postLink = it.link && it.link !== it.company_url ? it.link : null;
   const links = [
-    it.link && { label: it.kind === "job" ? "Job post" : "Source", href: it.link },
+    postLink && { label: it.kind === "job" ? "Job post" : "Source", href: postLink },
     profileHref && { label: it.contact ? `${it.contact.split(" ")[0]}'s profile` : "Profile", href: profileHref },
     it.contact_email && { label: "Email", href: `mailto:${it.contact_email}` },
     it.company_url && { label: "Website", href: it.company_url },
@@ -311,7 +312,7 @@ function ItemPanel({ it, sp, t }: { it: Item; sp: SP; t: string }) {
           <Row k="Person" v={it.contact ? <>{it.contact}{it.contact_role && <span className="text-muted"> · {it.contact_role}</span>}</> : null} />
           <Row k="Email" v={it.contact_email ? <a href={`mailto:${it.contact_email}`} className="underline underline-offset-2">{it.contact_email}</a> : null} />
           <Row k="Profile" v={profileHref ? <a href={profileHref} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{short(profileHref)}</a> : null} />
-          <Row k="Job post" v={it.link ? <a href={it.link} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{short(it.link)}</a> : null} />
+          <Row k={it.kind === "job" ? "Job post" : "Source"} v={postLink ? <a href={postLink} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{short(postLink)}</a> : null} />
           <Row k="Website" v={it.company_url ? <a href={it.company_url} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{short(it.company_url)}</a> : null} />
           {it.about && <p className="border-t border-line pt-3 text-sm leading-relaxed whitespace-pre-wrap text-text">{it.about}</p>}
         </Section>
