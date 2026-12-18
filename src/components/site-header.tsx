@@ -51,15 +51,6 @@ export function SiteHeader({ nav = navDefault, profile = profileDefault }: { nav
           <Link href="/" aria-label={`${profile.name} — home`} className="flex min-h-6 items-center">
             <Image src="/legacy/Aliaziz-Logo.svg" alt="" width={92} height={19} priority className="logo-mono" />
           </Link>
-          <a
-            href={profile.socials.toptal}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-6 items-center opacity-90 transition-opacity hover:opacity-100"
-            aria-label="Part of the top 3% of global talent on Toptal — view profile"
-          >
-            <Image src="/legacy/toptal-mark.svg" alt="" width={150} height={12} className="logo-mono" />
-          </a>
         </div>
 
         <nav aria-label="Main" className="hidden md:block">

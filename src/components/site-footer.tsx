@@ -58,14 +58,7 @@ export function SiteFooter() {
         {/* Tablet and up: the ask */}
         <div className="hidden grid-cols-[minmax(0,1fr)] gap-12 sm:grid lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/6 px-3 py-1 text-xs font-medium text-white/70 ring-1 ring-white/10">
-              <span aria-hidden className="relative flex size-2">
-                <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/60 motion-reduce:hidden" />
-                <span className="relative size-2 rounded-full bg-emerald-400" />
-              </span>
-              Open to select roles &amp; projects
-            </p>
-            <h2 className="mt-5 max-w-xl text-4xl leading-[1.05] font-semibold tracking-tight text-white/60 sm:text-5xl lg:text-[3.5rem]">
+            <h2 className="max-w-xl text-4xl leading-[1.05] font-semibold tracking-tight text-white/60 sm:text-5xl lg:text-[3.5rem]">
               Got a product that needs to{" "}
               <span className="bg-[linear-gradient(90deg,#a594ff,#22d3ee,#f472b6)] bg-clip-text text-transparent">think</span>?
             </h2>

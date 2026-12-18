@@ -35,11 +35,9 @@ export function CtaBand() {
               <div className="flex items-center gap-3">
                 <span className="relative">
                   <Image src="/ali-headshot.webp" alt="" width={56} height={56} className="size-14 rounded-full object-cover ring-4 ring-white" />
-                  <span aria-hidden="true" className="absolute right-0 bottom-0 size-3.5 rounded-full border-2 border-white bg-emerald-500" />
                 </span>
                 <span className="text-sm">
                   <span className="block font-semibold text-ink">{profile.name}</span>
-                  <span className="text-muted">Open to select roles &amp; projects</span>
                 </span>
               </div>
               <h2 className="mt-7 text-[2rem] leading-[1.1] font-semibold tracking-[-0.02em] text-balance sm:text-[2.6rem]">
