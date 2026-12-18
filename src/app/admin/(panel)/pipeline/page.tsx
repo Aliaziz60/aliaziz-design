@@ -99,7 +99,7 @@ function Card({ it, t, sp }: { it: Item; t: string; sp: SP }) {
         </span>
         {it.priority === "A" && <span className={`${chip} bg-ink text-white`} title="Priority A">A</span>}
       </div>
-      {it.contact && <p className="mt-1.5 truncate text-[12px] text-muted">{it.contact}</p>}
+      {it.contact && <p className="mt-1.5 truncate text-[12px] text-muted">{it.contact}{it.contact_role ? ` · ${it.contact_role}` : ""}</p>}
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <span className={`${chip} ${KIND_TONE[it.kind]}`}>{KIND_SHORT[it.kind]}</span>
         <Dots it={it} />
@@ -173,13 +173,25 @@ function Fields({ it }: { it?: Item }) {
         <input name="role" defaultValue={it?.role ?? ""} placeholder="Senior Product Designer" className={`${field} mt-1`} />
       </label>
       <label className={label}>Person
-        <input name="contact" defaultValue={it?.contact ?? ""} placeholder="Name · Head of Design" className={`${field} mt-1`} />
+        <input name="contact" defaultValue={it?.contact ?? ""} placeholder="Full name" className={`${field} mt-1`} />
       </label>
-      <label className={label}>Their LinkedIn or email
+      <label className={label}>Their title
+        <input name="contact_role" defaultValue={it?.contact_role ?? ""} placeholder="Founder & CEO" className={`${field} mt-1`} />
+      </label>
+      <label className={label}>Their LinkedIn / profile
         <input name="contact_url" defaultValue={it?.contact_url ?? ""} placeholder="https://linkedin.com/in/…" className={`${field} mt-1`} />
       </label>
-      <label className={label}>Job post or company link
+      <label className={label}>Their email
+        <input name="contact_email" type="email" defaultValue={it?.contact_email ?? ""} placeholder="name@company.com" className={`${field} mt-1`} />
+      </label>
+      <label className={label}>Job post link
         <input name="link" defaultValue={it?.link ?? ""} placeholder="https://…" className={`${field} mt-1`} />
+      </label>
+      <label className={label}>Company website
+        <input name="company_url" defaultValue={it?.company_url ?? ""} placeholder="https://…" className={`${field} mt-1`} />
+      </label>
+      <label className={label}>CV / file sent
+        <input name="attachment" defaultValue={it?.attachment ?? ""} placeholder="Ali-Aziz-CV-AI-Product.pdf" className={`${field} mt-1`} />
       </label>
       <label className={label}>Channel
         <select name="channel" defaultValue={it?.channel ?? "LinkedIn Jobs"} className={`${field} mt-1`}>
@@ -191,6 +203,12 @@ function Fields({ it }: { it?: Item }) {
           <input type="date" name="next_on" defaultValue={it.next_on ?? ""} className={`${field} mt-1`} />
         </label>
       )}
+      <label className={`${label} sm:col-span-2`}>Who they are / why it fits
+        <textarea name="about" rows={3} defaultValue={it?.about ?? ""} placeholder="What the company does, who the person is, why Ali fits…" className={`${field} mt-1`} />
+      </label>
+      <label className={`${label} sm:col-span-2`}>Message sent (exact text; start emails with "Subject: …")
+        <textarea name="message" rows={6} defaultValue={it?.message ?? ""} placeholder="Subject: …" className={`${field} mt-1 font-mono text-[12.5px]`} />
+      </label>
       <label className={`${label} sm:col-span-2`}>Notes
         <textarea name="notes" rows={3} defaultValue={it?.notes ?? ""} placeholder="Why it fits, which case study you sent, what they said…" className={`${field} mt-1`} />
       </label>
@@ -208,7 +226,7 @@ function Overlay({ close, children, side = "right" }: { close: string; children:
         aria-modal="true"
         className={
           side === "right"
-            ? "absolute inset-y-0 right-0 flex w-full max-w-[520px] flex-col overflow-y-auto border-l border-line bg-bg shadow-2xl"
+            ? "absolute inset-y-0 right-0 flex w-full max-w-[640px] flex-col overflow-y-auto border-l border-line bg-bg shadow-2xl"
             : "absolute top-[6vh] left-1/2 max-h-[88vh] w-[min(640px,94vw)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-line bg-bg shadow-2xl"
         }
       >
@@ -218,6 +236,35 @@ function Overlay({ close, children, side = "right" }: { close: string; children:
   );
 }
 
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border border-line bg-surface/60 p-4">
+      <h3 className="text-[12px] font-semibold tracking-wide text-muted uppercase">{title}</h3>
+      <div className="mt-3 space-y-2.5">{children}</div>
+    </section>
+  );
+}
+
+/** One label/value line; hidden when there's no value. */
+function Row({ k, v }: { k: string; v: React.ReactNode }) {
+  if (v == null || v === "") return null;
+  return (
+    <div className="grid grid-cols-[84px_minmax(0,1fr)] gap-3 text-sm">
+      <span className="text-muted">{k}</span>
+      <span className="min-w-0 text-ink">{v}</span>
+    </div>
+  );
+}
+
+const short = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+/** "Subject: …" on the first line becomes the subject; the rest is the body. */
+function splitMessage(m: string | null) {
+  if (!m) return { subject: null, body: null };
+  const match = m.match(/^Subject:\s*(.+)\n+([\s\S]*)$/i);
+  return match ? { subject: match[1].trim(), body: match[2].trim() } : { subject: null, body: m.trim() };
+}
+
 function ItemPanel({ it, sp, t }: { it: Item; sp: SP; t: string }) {
   const close = qs(sp, { item: undefined });
   const back = qs(sp, {});
@@ -225,7 +272,16 @@ function ItemPanel({ it, sp, t }: { it: Item; sp: SP; t: string }) {
   const plan = it.stage === "sent" ? followUpPlan(it) : null;
   const events = eventsFor(it.id);
   const tip = tipFor(it);
-  const contactHref = it.contact_url ? (it.contact_url.includes("@") && !it.contact_url.startsWith("http") ? `mailto:${it.contact_url}` : it.contact_url) : null;
+  const legacyEmail = it.contact_url && it.contact_url.includes("@") && !it.contact_url.startsWith("http") ? it.contact_url : null;
+  if (legacyEmail && !it.contact_email) it = { ...it, contact_email: legacyEmail };
+  const profileHref = it.contact_url && !legacyEmail ? it.contact_url : null;
+  const links = [
+    it.link && { label: it.kind === "job" ? "Job post" : "Source", href: it.link },
+    profileHref && { label: it.contact ? `${it.contact.split(" ")[0]}'s profile` : "Profile", href: profileHref },
+    it.contact_email && { label: "Email", href: `mailto:${it.contact_email}` },
+    it.company_url && { label: "Website", href: it.company_url },
+  ].filter(Boolean) as { label: string; href: string }[];
+  const msg = splitMessage(it.message);
   const EV: Record<string, string> = { created: "Added", sent: it.kind === "job" ? "Applied" : "First message sent", follow_up: "Follow-up sent", reply: "They replied", stage: "Stage changed" };
   return (
     <Overlay close={close}>
@@ -234,15 +290,43 @@ function ItemPanel({ it, sp, t }: { it: Item; sp: SP; t: string }) {
         <span className={`${chip} ${KIND_TONE[it.kind]}`}>{KINDS[it.kind]}</span>
         <Link href={close} scroll={false} className="ml-auto rounded-md px-2 py-1 text-sm text-muted hover:bg-ink/[0.06] hover:text-ink">Close ✕</Link>
       </div>
-      <div className="space-y-6 px-6 py-5">
+      <div className="space-y-5 px-6 py-5">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-ink">{it.company}</h2>
           <p className="mt-0.5 text-[15px] text-text">{it.role || "—"}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {contactHref && <a href={contactHref} target="_blank" className={ghostBtn}>{it.contact || "Contact"} ↗</a>}
-            {it.link && <a href={it.link} target="_blank" className={ghostBtn}>Job post ↗</a>}
-          </div>
+          <p className="mt-2 text-[13px] text-muted">
+            {it.channel ?? "—"} · Priority {it.priority} · {it.sent_on ? `Sent ${fmt(it.sent_on)}` : "Not sent yet"}
+            {it.last_touch && it.last_touch !== it.sent_on ? ` · Last touch ${fmt(it.last_touch)}` : ""}
+          </p>
+          {links.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {links.map((l) => (
+                <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={ghostBtn}>{l.label} ↗</a>
+              ))}
+            </div>
+          )}
         </div>
+
+        <Section title="Who">
+          <Row k="Person" v={it.contact ? <>{it.contact}{it.contact_role && <span className="text-muted"> · {it.contact_role}</span>}</> : null} />
+          <Row k="Email" v={it.contact_email ? <a href={`mailto:${it.contact_email}`} className="underline underline-offset-2">{it.contact_email}</a> : null} />
+          <Row k="Profile" v={profileHref ? <a href={profileHref} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{short(profileHref)}</a> : null} />
+          <Row k="Job post" v={it.link ? <a href={it.link} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{short(it.link)}</a> : null} />
+          <Row k="Website" v={it.company_url ? <a href={it.company_url} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{short(it.company_url)}</a> : null} />
+          {it.about && <p className="border-t border-line pt-3 text-sm leading-relaxed whitespace-pre-wrap text-text">{it.about}</p>}
+        </Section>
+
+        {(it.message || it.attachment) && (
+          <Section title={it.kind === "job" ? "What we sent with the application" : "What we sent"}>
+            {msg.subject && <Row k="Subject" v={<span className="font-semibold">{msg.subject}</span>} />}
+            <Row k="Attached" v={it.attachment} />
+            {msg.body && (
+              <div className="max-h-80 overflow-y-auto rounded-lg border border-line bg-white px-4 py-3 text-[13.5px] leading-relaxed whitespace-pre-wrap text-ink dark:bg-surface">
+                {msg.body}
+              </div>
+            )}
+          </Section>
+        )}
 
         {tip && (
           <div className="rounded-xl border border-line bg-surface p-4">
@@ -272,19 +356,6 @@ function ItemPanel({ it, sp, t }: { it: Item; sp: SP; t: string }) {
           </div>
         )}
 
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-          {[
-            ["Channel", it.channel ?? "—"],
-            ["Priority", it.priority],
-            ["Sent", fmt(it.sent_on)],
-            ["Last touch", fmt(it.last_touch)],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="text-[12px] text-muted">{k}</dt>
-              <dd className="font-medium text-ink">{v}</dd>
-            </div>
-          ))}
-        </dl>
 
         {it.notes && (
           <div>

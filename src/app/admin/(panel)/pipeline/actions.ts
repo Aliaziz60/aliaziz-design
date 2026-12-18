@@ -16,6 +16,10 @@ const done = (f?: FormData) => {
   if (back.startsWith("/admin/pipeline/")) redirect(back);
 };
 
+/** The detail fields: person's title and email, company site, research, the message sent, the file attached. */
+const extra = (f: FormData) =>
+  [s(f, "contact_role", 160), s(f, "contact_email", 200), s(f, "company_url", 400), s(f, "about", 4000), s(f, "message", 12000), s(f, "attachment", 200)] as const;
+
 export async function addItem(f: FormData) {
   await requireAdminAction();
   const kind = KINDS[s(f, "kind") ?? ""] ? (s(f, "kind") as string) : "job";
@@ -27,11 +31,13 @@ export async function addItem(f: FormData) {
   const priority = ["A", "B", "C"].includes(s(f, "priority") ?? "") ? s(f, "priority") : "B";
   const r = db
     .prepare(
-      `INSERT INTO pipeline (kind, company, role, contact, contact_url, link, channel, priority, stage, sent_on, last_touch, next_on, notes)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO pipeline (kind, company, role, contact, contact_url, link, channel, priority, stage, sent_on, last_touch, next_on, notes,
+         contact_role, contact_email, company_url, about, message, attachment)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(kind, company, s(f, "role", 160), s(f, "contact", 120), s(f, "contact_url", 400), s(f, "link", 400), channel, priority,
-      sentNow ? "sent" : "planned", sentNow ? day : null, sentNow ? day : null, sentNow ? nextDue(kind, 0, day) : isDay(s(f, "next_on")), s(f, "notes", 4000));
+      sentNow ? "sent" : "planned", sentNow ? day : null, sentNow ? day : null, sentNow ? nextDue(kind, 0, day) : isDay(s(f, "next_on")), s(f, "notes", 4000),
+      ...extra(f));
   const id = Number(r.lastInsertRowid);
   logEvent(id, "created");
   if (sentNow) logEvent(id, "sent", "", day);
@@ -103,10 +109,11 @@ export async function updateItem(f: FormData) {
   }
   const kind = KINDS[s(f, "kind") ?? ""] ? (s(f, "kind") as string) : it.kind;
   db.prepare(
-    `UPDATE pipeline SET kind=?, company=?, role=?, contact=?, contact_url=?, link=?, channel=?, priority=?, next_on=?, notes=?, updated_at=datetime('now') WHERE id=?`,
+    `UPDATE pipeline SET kind=?, company=?, role=?, contact=?, contact_url=?, link=?, channel=?, priority=?, next_on=?, notes=?,
+     contact_role=?, contact_email=?, company_url=?, about=?, message=?, attachment=?, updated_at=datetime('now') WHERE id=?`,
   ).run(kind, s(f, "company", 160) ?? it.company, s(f, "role", 160), s(f, "contact", 120), s(f, "contact_url", 400), s(f, "link", 400),
     CHANNELS.includes(s(f, "channel") ?? "") ? s(f, "channel") : it.channel, ["A", "B", "C"].includes(s(f, "priority") ?? "") ? s(f, "priority") : it.priority,
-    isDay(s(f, "next_on")), s(f, "notes", 4000), it.id);
+    isDay(s(f, "next_on")), s(f, "notes", 4000), ...extra(f), it.id);
   done();
 }
 

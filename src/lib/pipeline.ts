@@ -34,6 +34,13 @@ CREATE TABLE IF NOT EXISTS pipeline_events (
 CREATE INDEX IF NOT EXISTS pipeline_events_day ON pipeline_events(day);
 `);
 
+// Full detail of who we contacted and what we sent (added Dec 2026).
+const EXTRA_COLS = ["contact_role", "contact_email", "company_url", "about", "message", "attachment"];
+{
+  const have = new Set((db.prepare("PRAGMA table_info(pipeline)").all() as { name: string }[]).map((c) => c.name));
+  for (const c of EXTRA_COLS) if (!have.has(c)) db.exec(`ALTER TABLE pipeline ADD COLUMN ${c} TEXT`);
+}
+
 export const KINDS: Record<string, string> = { job: "Job application", hiring: "Hiring manager / recruiter", client: "Client / founder", partner: "Agency / partner" };
 export const CHANNELS = ["LinkedIn Jobs", "LinkedIn DM", "Email", "Company careers page", "Wellfound", "Referral", "Upwork", "Contra", "Toptal", "X / Twitter", "Slack / community", "Other"];
 
@@ -95,6 +102,14 @@ export type Item = {
   id: number; created_at: string; updated_at: string; kind: string; company: string; role: string | null; contact: string | null;
   contact_url: string | null; link: string | null; channel: string | null; priority: string; stage: string; sent_on: string | null;
   last_touch: string | null; follow_ups: number; next_on: string | null; notes: string | null;
+  /** The person's title, their email, the company website. */
+  contact_role: string | null; contact_email: string | null; company_url: string | null;
+  /** Research: who they are, what the company does, why it fits. */
+  about: string | null;
+  /** The exact message or cover note sent (first line "Subject: …" for emails). */
+  message: string | null;
+  /** CV or file sent with it. */
+  attachment: string | null;
 };
 
 /** Today in Pakistan, YYYY-MM-DD. */
