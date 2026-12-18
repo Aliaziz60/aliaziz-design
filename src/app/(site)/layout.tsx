@@ -30,6 +30,13 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
         jobTitle: profile.title,
         description,
         url: profile.site,
+        image: {
+          "@type": "ImageObject",
+          url: `${profile.site}/og/portrait.png`,
+          width: 800,
+          height: 800,
+          caption: `${profile.name}, ${profile.title}`,
+        },
         email: `mailto:${profile.email}`,
         address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" },
         alumniOf: [

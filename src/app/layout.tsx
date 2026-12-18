@@ -30,7 +30,7 @@ export function generateMetadata(): Metadata {
     locale: "en_GB",
   },
   twitter: { card: "summary_large_image", site: "@aliazizai", creator: "@aliazizai" },
-  icons: { icon: "/legacy/Fav-Icon.svg", apple: { url: "/apple-icon.png", sizes: "180x180", type: "image/png" } },
+  icons: { icon: "/legacy/Fav-Icon.svg?v=2", apple: { url: "/apple-icon.png", sizes: "180x180", type: "image/png" } },
   alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
   verification: { other: { "msvalidate.01": "CA95945737FC5D84B30FBEC7EFE23F46" } }, // Bing Webmaster Tools
   };
