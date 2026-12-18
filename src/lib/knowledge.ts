@@ -1,3 +1,4 @@
+import { activeNotes } from "@/lib/assistant-notes";
 import { projectBriefs } from "@/content/project-briefs";
 import { brandHighlights, brandWork, caseStudies, clientBrief, clientGroups, domains, hireFaq, outcomes, posts, process, profile, services, shipped, stack, testimonials, totals } from "@/lib/site";
 
@@ -63,6 +64,10 @@ Stack: ${c.stack.join(", ")}`,
     `# Articles (link format: /blog/<slug>/)\n` +
       posts.map((post) => `## ${post.title} — /blog/${post.slug}/\n${strip(post.html).slice(0, 2500)}`).join("\n\n"),
   );
+  const notes = activeNotes();
+  if (notes.length) {
+    parts.push(`# Approved answers to questions visitors ask (Ali's facts; use them as written)\n${notes.map((n) => `- ${n.topic}: ${n.answer}`).join("\n")}`);
+  }
   return parts.join("\n\n");
 }
 

@@ -19,7 +19,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/privacy/", site, 0.2],
   ];
   return [
-    ...pages.map(([p, lastModified, priority]) => ({ url: `${base}${p}`, lastModified, priority })),
+    ...pages.map(([p, lastModified, priority]) => ({
+      url: `${base}${p}`,
+      lastModified,
+      priority,
+      // Ali's real portrait, so image search ties the right photo to his name
+      ...(p === "/" || p === "/about/" ? { images: [`${base}/og/portrait.png`] } : {}),
+    })),
     ...caseStudies.map((c) => ({ url: `${base}/work/${c.slug}/`, lastModified: site, priority: 0.8 })),
     ...posts.map((p) => ({ url: `${base}/blog/${p.slug}/`, lastModified: isoDate(p.modified || p.date), priority: 0.6 })),
   ];

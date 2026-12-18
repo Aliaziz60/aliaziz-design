@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { contentVersion } from "@/lib/content";
+import { notesStamp } from "@/lib/assistant-notes";
 import { buildKnowledge, SYSTEM_PROMPT } from "@/lib/knowledge";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -23,7 +24,7 @@ const Body = z.object({
 
 let client: Anthropic | null = null;
 let knowledge: string | null = null;
-let knowledgeVersion = 0;
+let knowledgeVersion = "";
 let knowledgeHash = "";
 
 /** "What are your rates??" and "what are your rates" share a key; tied to the current site content. */
@@ -60,8 +61,10 @@ export async function POST(req: Request) {
   const question = msgs[msgs.length - 1].content.slice(0, 600);
 
   // Rebuilt after an admin content save; the new hash also retires cached answers built on old facts.
-  if (!knowledge || knowledgeVersion !== contentVersion()) {
-    knowledgeVersion = contentVersion();
+  // Also rebuilt when the daily review adds or changes an assistant note.
+  const version = `${contentVersion()}|${notesStamp()}`;
+  if (!knowledge || knowledgeVersion !== version) {
+    knowledgeVersion = version;
     knowledge = buildKnowledge();
     knowledgeHash = createHash("sha256").update(SYSTEM_PROMPT + knowledge).digest("hex").slice(0, 16);
   }

@@ -38,6 +38,18 @@ export default function AboutPage() {
   const linkedinCount = testimonials.filter((t) => t.source === "LinkedIn").length;
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            url: `${profile.site}/about/`,
+            mainEntity: { "@id": `${profile.site}/#person` },
+            primaryImageOfPage: { "@type": "ImageObject", url: `${profile.site}/og/portrait.png`, width: 800, height: 800 },
+          }),
+        }}
+      />
       <AboutHero />
 
       {/* Story */}
